@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Swatchsort | Printable paint swatch chart maker</title>
+    <meta
+      name="description"
+      content="Turn a list of miniature paints into a printable A4 or US Letter swatch chart. Paste from a spreadsheet, print and paint real samples."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color: #26233a;
+        background: #edece9;
+        font:
+          15px/1.45 "Segoe UI",
+          sans-serif;
+        --accent: #553faf;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      header,
+      nav,
+      .pair,
+      .pagehead,
+      .foot,
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        background: #242038;
+        color: white;
+        padding: 15px 4vw;
+      }
+      h1 {
+        font-size: 23px;
+        letter-spacing: -0.7px;
+      }
+      h1:before {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 20px;
+        transform: skew(-20deg);
+        background: #ffa967;
+        box-shadow:
+          12px 0 #f58280,
+          24px 0 #b6a2ff;
+        margin-right: 37px;
+      }
+      header small {
+        color: #e4defb;
+        letter-spacing: 2px;
+      }
+      main {
+        max-width: 1220px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 355px minmax(0, 1fr);
+        gap: 38px;
+        padding: 26px;
+      }
+      aside {
+        min-width: 0;
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        align-self: start;
+        box-shadow: 0 4px 28px #241d3610;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.7px;
+      }
+      aside p,
+      details,
+      .muted {
+        color: #655f75;
+        font-size: 13px;
+        margin: 6px 0 12px;
+      }
+      label,
+      summary {
+        font-size: 13px;
+        font-weight: 650;
+        display: block;
+        margin: 12px 0 5px;
+      }
+      input,
+      select,
+      textarea,
+      button,
+      a {
+        font: inherit;
+        padding: 9px 10px;
+        border: 1px solid #d5d2df;
+        border-radius: 7px;
+        color: inherit;
+        background: white;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        font-size: 14px;
+      }
+      textarea {
+        resize: vertical;
+        font:
+          13px/1.55 Consolas,
+          monospace;
+        min-height: 145px;
+        white-space: pre;
+        display: block;
+      }
+      button,
+      a,
+      summary {
+        cursor: pointer;
+      }
+      button,
+      a {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button:hover,
+      a:hover {
+        border-color: var(--accent);
+      }
+      a {
+        display: block;
+        color: var(--accent);
+        text-align: center;
+        text-decoration: none;
+      }
+      .pair > * {
+        flex: 1;
+        min-width: 0;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin: 10px 0;
+        flex-wrap: wrap;
+      }
+      .row button {
+        padding: 7px 10px;
+      }
+      #download {
+        background: var(--accent);
+        border: 0;
+        color: white;
+        width: 100%;
+        padding: 13px;
+        margin: 14px 0 8px;
+        font-size: 16px;
+      }
+      #alert {
+        color: #983615;
+        font-size: 13px;
+      }
+      #preview {
+        width: 100%;
+        max-width: 750px;
+        margin: auto;
+        align-self: start;
+      }
+      nav {
+        margin: 0 0 15px;
+      }
+      #paper {
+        overflow: hidden;
+        box-shadow: 0 6px 18px #301c3317;
+      }
+      .page {
+        background: white;
+        padding: 12mm;
+        color: #222131;
+        display: flex;
+        flex-direction: column;
+        break-after: page;
+        line-height: 1.2;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+      }
+      .page:last-child {
+        break-after: auto;
+      }
+      .pagehead {
+        margin-bottom: 5mm;
+        border-bottom: 1pt solid;
+        padding-bottom: 3mm;
+      }
+      .pagehead strong {
+        font: 700 19pt Georgia;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .pagehead span,
+      .foot {
+        font:
+          8pt Consolas,
+          monospace;
+        white-space: nowrap;
+      }
+      .foot {
+        margin-top: auto;
+        padding-top: 3mm;
+      }
+      .ruler {
+        border: solid #393743;
+        border-width: 0 1px 1px;
+        width: 50mm;
+        text-align: center;
+        padding: 1mm;
+      }
+      .grid {
+        display: grid;
+        flex: 1;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(6, 1fr);
+        gap: 3mm;
+      }
+      .cell {
+        border: 0.3mm solid #c9c8ce;
+        padding: 2mm;
+        min-width: 0;
+        border-radius: 2mm;
+        display: flex;
+        flex-direction: column;
+        gap: 1mm;
+        overflow: hidden;
+      }
+      .top {
+        font:
+          8pt Consolas,
+          monospace;
+        gap: 1mm;
+      }
+      .top i {
+        width: 4mm;
+        height: 4mm;
+        border-radius: 50%;
+        border: 2mm solid var(--ink);
+        flex: none;
+      }
+      .cell b,
+      .clip {
+        display: block;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        min-width: 0;
+      }
+      .cell b {
+        font-size: 10pt;
+      }
+      .meta {
+        font-size: 8pt;
+        color: #585568;
+      }
+      .well {
+        border: 0.2mm solid #c9c8ce;
+        flex: 1;
+        border-radius: 1mm;
+        position: relative;
+      }
+      .well:before {
+        content: "";
+        position: absolute;
+        left: 67%;
+        top: 0;
+        bottom: 0;
+        border-left: 3mm solid #25252a;
+      }
+      #pages {
+        display: none;
+      }
+      @media (max-width: 850px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 14px;
+          gap: 18px;
+        }
+        aside {
+          padding: 18px;
+        }
+        header small {
+          font-size: 10px;
+        }
+      }
+      @media print {
+        html,
+        body {
+          background: white;
+          margin: 0;
+          padding: 0;
+        }
+        header,
+        main {
+          display: none;
+        }
+        #pages {
+          display: block;
+        }
+      }
+    </style>
+    <style id="sizes"></style>
+  </head>
+  <body>
+    <header>
+      <h1>Swatchsort</h1>
+      <small>FREE CHART MAKER</small>
+    </header>
+    <main>
+      <aside>
+        <h2>Build your paint library</h2>
+        <p>
+          Print the chart, then brush each paint across the dark stripe to
+          compare coverage.
+        </p>
+        <label for="title">Collection</label>
+        <input id="title" maxlength="45" value="Studio palette" />
+        <div class="pair">
+          <div>
+            <label for="format">Layout</label
+            ><select id="format">
+              <option value="chart">Swatches</option>
+            </select>
+          </div>
+          <div>
+            <label for="size">Paper</label
+            ><select id="size">
+              <option>A4</option>
+              <option>US Letter</option>
+            </select>
+          </div>
+        </div>
+        <label for="list">Paints · one per line</label>
+        <p>
+          Name, brand, code, hex color. Only the name is required. Paste columns
+          from a spreadsheet.
+        </p>
+        <textarea id="list" spellcheck="false" aria-label="Paints"></textarea>
+        <div class="row">
+          <button id="sample">Example</button
+          ><button id="blank">Blank sheet</button
+          ><button id="reset">Clear</button>
+        </div>
+        <div id="extras"></div>
+        <div id="alert" role="status"></div>
+        <button id="download">Print / Save PDF</button>
+        <p>
+          Choose portrait, 100% scale, no margins and no headers. Match the
+          paper size above.
+        </p>
+        <details>
+          <summary>How to use this tool</summary>
+          Use commas or tabs between fields. For example, enter Ash, Studio, 01,
+          #93979A. Wrap names containing commas in double quotes. The small
+          color dot is a screen reference. Use your actual paint in the empty
+          box. The 50 mm ruler verifies print scale. Data stays in this tab.
+          Save your list before closing.
+        </details>
+        <div id="offer"></div>
+      </aside>
+      <section id="preview">
+        <nav>
+          <strong id="status"></strong>
+          <div>
+            <button id="prev" aria-label="Previous page">←</button>
+            <button id="next" aria-label="Next page">→</button>
+          </div>
+        </nav>
+        <div id="paper"></div>
+      </section>
+    </main>
+    <div id="pages"></div>
+    <script>const $ = (id) => document.getElementById(id);
+const example = [
+  "Burnt coral",
+  "Wild rose",
+  "Pomegranate",
+  "Plum shade",
+  "Ochre",
+  "Amber",
+  "Pollen",
+  "Ivory",
+  "Pistachio",
+  "Alpine moss",
+  "Deep fern",
+  "Olive bark",
+  "Sea glass",
+  "Lagoon",
+  "Petrol",
+  "Slate blue",
+  "Glacier",
+  "Cornflower",
+  "Indigo",
+  "Night sky",
+  "Pale lilac",
+  "Heather",
+  "Wisteria",
+  "Aubergine",
+];
+const chips =
+  "C45242 DB7979 922C56 62294B B57731 E89930 F4D24E FFEBC1 CCDC84 729641 246D58 55562A 85D6B6 1A9D9F 235A65 587799 A7D7EF 739AE5 464A96 303457 E8D5F5 B59DD9 885AB2 513560".split(
+    " ",
+  );
+const layouts = { chart: { count: 24, label: "Swatches", render: swatch } };
+let current = 0;
+let blank = false;
+const escapeText = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+function parseLine(line) {
+  const separator = line.includes("\t") ? "\t" : ",";
+  let field = "";
+  let quoted = false;
+  const values = [];
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else quoted = !quoted;
+    } else if (!quoted && ch === separator) {
+      values.push(field.trim());
+      field = "";
+    } else field += ch;
+  }
+  values.push(field.trim());
+  if (quoted || values.length > 4 || !values[0])
+    throw Error("Check quotes, name and column count.");
+  const [name, brand = "", code = "", hex = ""] = values;
+  if (hex && !/^#?[0-9a-f]{6}$/i.test(hex))
+    throw Error("Use a six-digit hex color or leave it empty.");
+  return { name, brand, code, hex: hex.replace("#", "") };
+}
+function swatch(p) {
+  return (
+    '<div class="cell"><div class="top"><span class="clip">' +
+    p.id +
+    " · " +
+    escapeText(p.code) +
+    "</span>" +
+    (p.hex ? '<i style="--ink:#' + p.hex + '"></i>' : "") +
+    '</div><div class="well"></div><b>' +
+    escapeText(p.name || " ") +
+    '</b><span class="meta clip">' +
+    escapeText(p.brand || " ") +
+    "</span></div>"
+  );
+}
+function readList() {
+  const rows = [];
+  for (const [i, line] of $("list").value.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
+    if (!rows.length && /^name[,\t]brand[,\t]code[,\t]hex$/i.test(line.trim()))
+      continue;
+    try {
+      rows.push(parseLine(line));
+    } catch (err) {
+      throw Error("Line " + (i + 1) + " · " + err.message);
+    }
+  }
+  if (rows.length > 1200) throw Error("Use batches of up to 1,200 paints.");
+  return rows;
+}
+function draw() {
+  $("blank").textContent = blank ? "Show list" : "Blank sheet";
+  const layout = layouts[$("format").value];
+  const letter = $("size").selectedIndex === 1;
+  $("sizes").textContent =
+    "@page{size:" +
+    (letter ? "letter" : "A4") +
+    ";margin:0}.page{width:" +
+    (letter ? "215.9mm;height:279.3mm" : "210mm;height:296.9mm") +
+    "}";
+  $("alert").textContent = "";
+  let rows = [];
+  try {
+    if (!blank) rows = readList();
+  } catch (e) {
+    $("alert").textContent = e.message;
+  }
+  $("download").disabled = Boolean($("alert").textContent);
+  if (!rows.length)
+    rows = Array.from({ length: layout.count }, () => ({
+      name: "",
+      brand: "",
+      code: "",
+      hex: "",
+    }));
+  const pages = Math.ceil(rows.length / layout.count);
+  let html = "";
+  for (let n = 0; n < pages; n++) {
+    const chunk = rows
+      .slice(n * layout.count, (n + 1) * layout.count)
+      .map((p, i) => ({
+        ...p,
+        id: String(n * layout.count + i + 1).padStart(3, "0"),
+      }));
+    const body = layout.page
+      ? layout.page(chunk)
+      : chunk.map(layout.render).join("");
+    html +=
+      '<article class="page"><div class="pagehead"><strong>' +
+      escapeText($("title").value || "My paints") +
+      "</strong><span>" +
+      layout.label.toUpperCase() +
+      " / " +
+      (n + 1) +
+      " OF " +
+      pages +
+      '</span></div><div class="grid ' +
+      $("format").value +
+      '">' +
+      body +
+      '</div><div class="foot"><span>SWATCHSORT &nbsp; / &nbsp; ' +
+      $("size").value +
+      '</span><span class="ruler">50 mm</span></div></article>';
+  }
+  $("pages").innerHTML = html;
+  current = Math.min(current, pages - 1);
+  $("status").textContent =
+    (blank || !$("list").value.trim() ? "Blank" : rows.length + " paints") +
+    " · Page " +
+    (current + 1) +
+    " / " +
+    pages;
+  $("prev").disabled = !current;
+  $("next").disabled = current === pages - 1;
+  $("paper").replaceChildren($("pages").children[current].cloneNode(true));
+  resize();
+  const clipped = [
+    ...$("paper").querySelectorAll(".clip,.cell b,.pagehead strong"),
+  ].some((el) => el.scrollWidth > el.clientWidth + 1);
+  if (clipped && !$("alert").textContent)
+    $("alert").textContent =
+      "Some long text is shortened on this page. Check each page before printing.";
+}
+function resize() {
+  const sheet = $("paper").firstElementChild;
+  if (!sheet) return;
+  const ratio = $("paper").clientWidth / sheet.offsetWidth;
+  sheet.style.transformOrigin = "top left";
+  sheet.style.transform = "scale(" + ratio + ")";
+  $("paper").style.height = sheet.offsetHeight * ratio + "px";
+}
+$("prev").onclick = () => {
+  current--;
+  draw();
+};
+$("next").onclick = () => {
+  current++;
+  draw();
+};
+$("download").onclick = () => window.print();
+$("blank").onclick = () => {
+  blank = !blank;
+  draw();
+};
+function load(text) {
+  if (
+    $("list").value &&
+    $("list").value !== demoList &&
+    $("list").value !== text
+  ) {
+    if (
+      !confirm(
+        "Replace your current paint list? Save a copy first if you need it.",
+      )
+    )
+      return;
+  }
+  $("list").value = text;
+  blank = false;
+  current = 0;
+  draw();
+}
+const demoList = example
+  .map((name, i) => [name, "Atelier", "P" + (101 + i), chips[i]].join(","))
+  .join("\n");
+$("sample").onclick = () => load(demoList);
+$("reset").onclick = () => load("");
+$("list").oninput = () => {
+  blank = false;
+  current = 0;
+  draw();
+};
+for (const id of ["title", "format", "size"]) $(id).oninput = draw;
+window.addEventListener("resize", resize);
+$("sample").click();
+</script>
+  </body>
+</html>
