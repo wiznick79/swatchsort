@@ -15,6 +15,6 @@ Print at 100% in portrait with no margins or headers. Check the 50 mm scale, the
 
 Data stays in your browser tab. Keep a copy of your list before closing. Download index.html to work offline.
 
-Swatchsort Studio adds numbered cap dots, shelf labels, reference cards, mixing recipes and list file import and export.
+[Swatchsort Studio on Gumroad](https://wiznick.gumroad.com/l/swatchsort) adds numbered cap dots, shelf labels, reference cards, mixing recipes and list file import and export.
 
 Made with AI-assisted programming. Use printed charts in personal or professional painting projects. Please do not redistribute the software.
